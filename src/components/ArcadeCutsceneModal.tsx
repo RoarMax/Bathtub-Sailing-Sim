@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArcadeCutsceneEvent, ArcadeCutsceneType, SafetyDriverId } from '../sim/dinghyTypes';
 import ladyRibUrl from '../assets/images/rib_cutscene_lady_1796640939210.jpg';
 import ruggedRibUrl from '../assets/images/rib_cutscene_rugged_helm_1796640939453.jpg';
+import beardedRibUrl from '../assets/images/rib_cutscene_bearded_helm.png';
 
 interface ArcadeCutsceneModalProps {
   event: ArcadeCutsceneEvent;
@@ -103,7 +104,7 @@ function getDriverSpriteConfig(driverId: SafetyDriverId): DriverSpriteConfig {
     };
   }
   return {
-    src: `${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-12-07_094639_9ec17c24.png`,
+    src: beardedRibUrl,
     sx: 556,
     sy: 44,
     sw: 399,

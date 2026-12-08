@@ -30,7 +30,7 @@ import {
   jumpStartCountdown,
   rightCapsizedBoat,
 } from './sim/dinghyPhysics';
-import { computeFleetStandings, createFleetCompetitors } from './sim/fleetAi';
+import { computeFleetStandings, createFleetCompetitors } from './sim/fleetBots';
 import { signedAngleDiffDeg } from './sim/tacticalCompass';
 import { DinghySceneController } from './scene/DinghySceneController';
 import { TitleScreen } from './components/TitleScreen';
@@ -48,7 +48,7 @@ const DEFAULT_SETUP: SailorSetup = {
   baseWindDirDeg: 0,
   waveHeightM: 0.55,
   courseMode: 'fleet',
-  aiDifficulty: 'intermediate',
+  fleetDifficulty: 'intermediate',
 };
 
 const CAMERA_ORDER: CameraMode[] = ['chase', 'firstPerson', 'helm', 'tactical', 'orbit', 'safetyRib'];

@@ -628,7 +628,7 @@ export class DinghyBoatModel {
     this.disposables.push(telltaleGeo, ttWinMat, ttLeeMat);
 
     // 11. Articulated Junior Helmsman
-    this.sailor = new SailorModel(options?.pfdColorHex ?? '#c92522', options?.gender ?? 'female');
+    this.sailor = new SailorModel(options?.pfdColorHex ?? '#c92522', options?.gender ?? 'female', maxAnisotropy);
     this.hullGroup.add(this.sailor.root);
   }
 

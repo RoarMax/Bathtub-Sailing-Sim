@@ -5,7 +5,7 @@
  * First coding project note:
  * Running `tsx --test` verifies upwind VMG, tacking, beam reaching, leeway, sprit halyard
  * diagonal wrinkles, cunningham, blunt pram-bow wave slamming, cockpit swamping & scoop bailing,
- * low-boom crouch, Rule 26 starting signals, and junior AI fleet scaling automatically.
+ * low-boom crouch, Rule 26 starting signals, and junior fleet scaling automatically.
  */
 
 import test from 'node:test';
@@ -28,7 +28,7 @@ import {
   computeFleetStandings,
   createFleetCompetitors,
   stepFleetCompetitor,
-} from './fleetAi';
+} from './fleetBots';
 import { SailorSetup } from './dinghyTypes';
 import {
   COMMITTEE_BOAT_SPEC,
@@ -50,7 +50,7 @@ function makeSetup(overrides: Partial<SailorSetup> = {}): SailorSetup {
     baseWindDirDeg: 0,
     waveHeightM: 0.2,
     courseMode: 'practice',
-    aiDifficulty: 'intermediate',
+    fleetDifficulty: 'intermediate',
     ...overrides,
   };
 }
@@ -437,18 +437,18 @@ test('Olympic Triangle course progresses through all 5 legs and finishes cleanly
   assert.ok(state.raceFinishTimeSec !== null && state.raceFinishTimeSec > 0);
 });
 
-test('fleet AI junior competitors respect <=55kg / <=155cm bounds, sail upwind cleanly, and scale by difficulty', () => {
-  const runFleetForDifficulty = (aiDifficulty: 'beginner' | 'intermediate' | 'expert') => {
+test('fleet junior competitors respect <=55kg / <=155cm bounds, sail upwind cleanly, and scale by difficulty', () => {
+  const runFleetForDifficulty = (fleetDifficulty: 'beginner' | 'intermediate' | 'expert') => {
     const setup = makeSetup({
       courseMode: 'fleet',
-      aiDifficulty,
+      fleetDifficulty,
       baseWindKnots: 13,
       waveHeightM: 0.55,
     });
     const competitors = createFleetCompetitors(setup);
-    assert.equal(competitors.length, 5, 'Fleet mode should spawn 5 AI competitors');
+    assert.equal(competitors.length, 5, 'Fleet mode should spawn 5 fleet competitors');
     for (const comp of competitors) {
-      assert.ok(comp.setup.weightKg <= 55 && comp.setup.heightCm <= 155, 'AI juniors must obey max 55 kg / 155 cm limits');
+      assert.ok(comp.setup.weightKg <= 55 && comp.setup.heightCm <= 155, 'Junior fleet competitors must obey max 55 kg / 155 cm limits');
       assert.ok(
         comp.state.z > START_FINISH_LINE.z,
         `Fleet competitor should spawn leeward of start line (z=${comp.state.z.toFixed(1)} > ${START_FINISH_LINE.z})`,
@@ -472,7 +472,7 @@ test('fleet AI junior competitors respect <=55kg / <=155cm bounds, sail upwind c
   const int = runFleetForDifficulty('intermediate');
   const exp = runFleetForDifficulty('expert');
 
-  assert.ok(beg.avgSpeed > 2.2, `Beginner AI should sail cleanly forward without stalling, got ${beg.avgSpeed.toFixed(2)} kts`);
+  assert.ok(beg.avgSpeed > 2.2, `Beginner fleet boats should sail cleanly forward without stalling, got ${beg.avgSpeed.toFixed(2)} kts`);
   assert.ok(
     exp.avgDistToMark1 < int.avgDistToMark1 && int.avgDistToMark1 < beg.avgDistToMark1,
     `Expected Expert (${exp.avgDistToMark1.toFixed(1)}m) < Intermediate (${int.avgDistToMark1.toFixed(1)}m) < Beginner (${beg.avgDistToMark1.toFixed(1)}m) distance to Mark 1`,

@@ -23,7 +23,7 @@ import {
 } from '../sim/dinghyTypes';
 import { clearGybeSnag, jumpStartCountdown, rightCapsizedBoat, stepDinghyPhysics } from '../sim/dinghyPhysics';
 import { sampleWaveHeight } from '../sim/waveField';
-import { computeFleetStandings, stepFleetCompetitor } from '../sim/fleetAi';
+import { computeFleetStandings, stepFleetCompetitor } from '../sim/fleetBots';
 import { clearDinghyFromHazard } from '../sim/worldObstacles';
 import { DinghyBoatModel } from './dinghyBoatModel';
 import { OceanEnvironment } from './oceanEnvironment';
@@ -62,7 +62,7 @@ export class DinghySceneController {
   private readonly camera: THREE.PerspectiveCamera;
   private readonly isSoftwareGl: boolean;
   private readonly boatModel: DinghyBoatModel;
-  private readonly aiBoatModels: DinghyBoatModel[] = [];
+  private readonly fleetBoatModels: DinghyBoatModel[] = [];
   private readonly oceanEnv: OceanEnvironment;
   private readonly audio: SailingAudioEngine;
   private readonly callbacks: SceneControllerCallbacks;
@@ -165,15 +165,15 @@ export class DinghySceneController {
     const initialFleet = refs.competitorsRef.current;
     for (let i = 0; i < initialFleet.length; i++) {
       const comp = initialFleet[i];
-      const aiModel = new DinghyBoatModel(refs.setupRef.current.rigClass, maxAniso, {
+      const fleetModel = new DinghyBoatModel(refs.setupRef.current.rigClass, maxAniso, {
         sailNumber: comp.sailNumber,
         pfdColorHex: comp.pfdHex,
         hullAccentHex: comp.hullAccentHex,
         gender: comp.gender,
       });
-      aiModel.root.visible = false;
-      this.scene.add(aiModel.root);
-      this.aiBoatModels.push(aiModel);
+      fleetModel.root.visible = false;
+      this.scene.add(fleetModel.root);
+      this.fleetBoatModels.push(fleetModel);
     }
 
     this.audio = new SailingAudioEngine();
@@ -528,8 +528,8 @@ export class DinghySceneController {
       const waveY = sampleWaveHeight(state.x, state.z, this.elapsedSec, setup.waveHeightM);
       this.boatModel.update(state, setup, waveY, this.elapsedSec);
 
-      for (let i = 0; i < this.aiBoatModels.length; i++) {
-        const model = this.aiBoatModels[i];
+      for (let i = 0; i < this.fleetBoatModels.length; i++) {
+        const model = this.fleetBoatModels[i];
         const comp = competitors[i];
         if (!showFleet || !comp) {
           model.root.visible = false;
@@ -545,8 +545,8 @@ export class DinghySceneController {
             });
           }
         }
-        const aiWaveY = sampleWaveHeight(comp.state.x, comp.state.z, this.elapsedSec, setup.waveHeightM);
-        model.update(comp.state, comp.setup, aiWaveY, this.elapsedSec);
+        const botWaveY = sampleWaveHeight(comp.state.x, comp.state.z, this.elapsedSec, setup.waveHeightM);
+        model.update(comp.state, comp.setup, botWaveY, this.elapsedSec);
       }
 
       if (showFleet) {
@@ -663,8 +663,8 @@ export class DinghySceneController {
     this.renderer.domElement.removeEventListener('wheel', this.handleWheel);
 
     this.boatModel.dispose();
-    for (const aiModel of this.aiBoatModels) {
-      aiModel.dispose();
+    for (const fleetModel of this.fleetBoatModels) {
+      fleetModel.dispose();
     }
     this.oceanEnv.dispose();
     this.audio.dispose();
